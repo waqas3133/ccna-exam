@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cisco CCNA Certification Examination Platform</title>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+
+  <!-- Core CSS -->
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- Top App Header -->
+  <header class="app-header">
+    <div class="brand-container">
+      <svg class="brand-logo" viewBox="0 0 100 40" fill="currentColor">
+        <rect x="10" y="20" width="6" height="15" rx="3" fill="#049fd9"/>
+        <rect x="25" y="10" width="6" height="25" rx="3" fill="#00bceb"/>
+        <rect x="40" y="5" width="6" height="30" rx="3" fill="#ffffff"/>
+        <rect x="55" y="10" width="6" height="25" rx="3" fill="#00bceb"/>
+        <rect x="70" y="20" width="6" height="15" rx="3" fill="#049fd9"/>
+      </svg>
+      <div>
+        <span class="brand-title">Cisco CCNA Exam Platform</span>
+        <span class="brand-subtitle">200-301 Certification Proctor</span>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <button class="theme-toggle-btn" id="btn-toggle-theme">
+        <span id="theme-icon">🌙</span> <span id="theme-text">Dark Mode</span>
+      </button>
+      <button class="theme-toggle-btn" id="btn-high-contrast">
+        <span>👁️</span> <span>High Contrast</span>
+      </button>
+      <button class="theme-toggle-btn" id="btn-instructor-portal">
+        <span>👨‍🏫</span> <span>Instructor Portal</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==========================================================================
+       1. LOGIN / AUTHENTICATION VIEW
+       ========================================================================== -->
+  <section id="view-login" class="view-section active">
+    <div class="login-wrapper">
+      <div class="login-header">
+        <h2>CCNA Certification Examination</h2>
+        <p>Enter student authentication details to launch proctored exam session.</p>
+      </div>
+
+      <form id="form-login" onsubmit="event.preventDefault();">
+        <div class="form-group">
+          <label for="inp-user-name">Full Candidate Name</label>
+          <input type="text" id="inp-user-name" class="form-control" placeholder="e.g. Waqas Ahmed" required autocomplete="off">
+        </div>
+
+        <div class="form-group">
+          <label for="inp-student-id">Student / Candidate ID</label>
+          <input type="text" id="inp-student-id" class="form-control" placeholder="e.g. CS-2026-8941" required autocomplete="off">
+        </div>
+
+        <div class="security-checklist">
+          <h4>🔒 Mandatory Anti-Cheating Environment Rules:</h4>
+          <ul>
+            <li>Full-screen mode will be forced upon launching the exam.</li>
+            <li>Tab or window switching is strictly monitored (2 strikes auto-submits exam).</li>
+            <li>Copy, paste, right-click, and keyboard shortcuts are disabled.</li>
+            <li>60 seconds allocated per question with automatic timer auto-advance.</li>
+            <li>All interactions and timestamps are logged for instructor review.</li>
+          </ul>
+        </div>
+
+        <button type="submit" id="btn-start-exam" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 14px;">
+          🚀 Start CCNA Exam Session
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ==========================================================================
+       2. EXAM INTERFACE VIEW
+       ========================================================================== -->
+  <section id="view-exam" class="view-section">
+    <div class="exam-layout">
+      <!-- Main Question Container -->
+      <main class="exam-main-panel">
+        <!-- Panel Header -->
+        <div class="exam-panel-header">
+          <div class="question-meta">
+            <span class="topic-badge-pill" id="lbl-topic-tag">Networking Fundamentals</span>
+            <span class="question-number-lbl" id="lbl-question-number">Question 1 of 140</span>
+          </div>
+
+          <div class="timer-badge" id="q-timer-badge">
+            <span>⏱️</span> <span id="q-timer-display">60s</span>
+          </div>
+        </div>
+
+        <!-- Progress Strip -->
+        <div class="progress-strip-container">
+          <div class="progress-strip-fill" id="exam-progress-bar"></div>
+        </div>
+
+        <!-- Question Body -->
+        <div class="exam-panel-body">
+          <div class="question-text-content" id="q-text">
+            Loading question...
+          </div>
+
+          <div class="options-grid" id="q-options-list" role="radiogroup">
+            <!-- Options dynamically injected -->
+          </div>
+        </div>
+
+        <!-- Panel Footer Controls -->
+        <div class="exam-panel-footer">
+          <button class="btn btn-secondary" id="btn-prev-q">
+            ❮ Previous
+          </button>
+
+          <button class="btn btn-warning" id="btn-flag-question">
+            🏳️ Flag for Review
+          </button>
+
+          <button class="btn btn-primary" id="btn-next-q">
+            Next Question ➔
+          </button>
+        </div>
+      </main>
+
+      <!-- Sidebar Status Navigator Drawer -->
+      <aside class="exam-sidebar-panel">
+        <div class="sidebar-title">Exam Status Drawer</div>
+
+        <div style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 8px;">
+          Candidate: <strong id="hdr-user-name">...</strong> (<span id="hdr-student-id">...</span>)
+        </div>
+        <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 12px;">
+          Session: <code id="hdr-session-id">...</code>
+        </div>
+
+        <div class="nav-stats-summary">
+          <div class="stat-pill"><span class="dot-answered">●</span> Answered: <strong id="cnt-answered">0</strong></div>
+          <div class="stat-pill"><span class="dot-unanswered">●</span> Left: <strong id="cnt-unanswered">140</strong></div>
+          <div class="stat-pill"><span class="dot-flagged">●</span> Flagged: <strong id="cnt-flagged">0</strong></div>
+        </div>
+
+        <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 8px;" id="lbl-progress-pct">0% Completed</div>
+
+        <!-- 140 Question Navigator Grid -->
+        <div class="nav-grid-container" id="q-nav-grid">
+          <!-- 1 to 140 Grid buttons -->
+        </div>
+
+        <div style="margin-top: 16px;">
+          <button class="btn btn-success" id="btn-submit-exam-manual" style="width: 100%; justify-content: center;">
+            Submit Exam 🏁
+          </button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ==========================================================================
+       3. RESULTS & PERFORMANCE REPORT VIEW
+       ========================================================================== -->
+  <section id="view-results" class="view-section">
+    <div class="results-wrapper">
+      <div class="results-summary-card">
+        <div class="results-header-banner">
+          <div>
+            <h2 style="color: var(--cisco-blue); margin-bottom: 4px;">Cisco CCNA Certification Exam Results</h2>
+            <p style="color: var(--text-secondary); font-size: 0.9rem;">
+              Candidate: <strong id="res-user-name">...</strong> | ID: <strong id="res-student-id">...</strong> | Session: <code id="res-session-id">...</code>
+            </p>
+          </div>
+
+          <div id="res-status-badge" class="status-badge pass">PASS</div>
+        </div>
+
+        <!-- Metric Summary Boxes -->
+        <div class="metrics-grid">
+          <div class="metric-box">
+            <div class="metric-lbl">Total Score</div>
+            <div class="metric-val" id="res-score-text">0 / 140</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-lbl">Percentage Score</div>
+            <div class="metric-val" id="res-pct-text">0%</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-lbl">Total Duration</div>
+            <div class="metric-val" id="res-time-text">0m 0s</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-lbl">Proctor Audit Logs</div>
+            <div class="metric-val" id="res-violations-text">0 logged</div>
+          </div>
+        </div>
+
+        <!-- Export & Action Buttons -->
+        <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px;">
+          <button class="btn btn-primary" id="btn-pdf-report">
+            📄 Download PDF Report
+          </button>
+          <button class="btn btn-secondary" id="btn-html-report">
+            🌐 Download HTML Report
+          </button>
+          <button class="btn btn-secondary" id="btn-export-csv">
+            📊 Export CSV (Instructor)
+          </button>
+          <button class="btn btn-secondary" id="btn-export-json">
+            💾 Export JSON Data
+          </button>
+        </div>
+      </div>
+
+      <!-- Topic-Wise Breakdown Section -->
+      <h3 style="margin-bottom: 16px; color: var(--cisco-blue);">Domain Topic Performance Analysis</h3>
+      <div class="topic-analysis-grid" id="topic-analysis-grid">
+        <!-- Topic cards dynamically loaded -->
+      </div>
+
+      <!-- Question-by-Question Review Section -->
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; margin-top: 32px;">
+        <h3 style="color: var(--cisco-blue);">Question-by-Question Technical Review</h3>
+        <div class="review-filters" style="display: flex; gap: 8px;">
+          <button class="btn btn-sm btn-secondary filter-btn active" data-filter="all">All (140)</button>
+          <button class="btn btn-sm btn-secondary filter-btn" data-filter="correct">Correct</button>
+          <button class="btn btn-sm btn-secondary filter-btn" data-filter="incorrect">Incorrect</button>
+          <button class="btn btn-sm btn-secondary filter-btn" data-filter="flagged">Flagged</button>
+        </div>
+      </div>
+
+      <div id="review-questions-list">
+        <!-- Questions review cards -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================================
+       4. INSTRUCTOR PORTAL VIEW
+       ========================================================================== -->
+  <section id="view-instructor" class="view-section">
+    <div class="results-wrapper">
+      <div class="results-summary-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+          <h2>👨‍🏫 Instructor Audit Portal</h2>
+          <button class="btn btn-secondary" id="btn-back-from-instructor">Back to Login</button>
+        </div>
+        <p style="color: var(--text-secondary); margin-bottom: 20px;">
+          View all completed and encrypted examination attempts stored in browser IndexedDB/LocalStorage.
+        </p>
+
+        <div class="table-responsive">
+          <table class="instructor-table">
+            <thead>
+              <tr>
+                <th>Student ID</th>
+                <th>Candidate Name</th>
+                <th>Session ID</th>
+                <th>Date & Time</th>
+                <th>Score</th>
+                <th>Status</th>
+                <th>Anti-Cheating Logs</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="instructor-sessions-tbody">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Load JS Modules -->
+  <script src="js/questions.js"></script>
+  <script src="js/security.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
+
+  <!-- UI Event Bindings Script -->
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      // 1. Theme Toggle
+      const btnTheme = document.getElementById("btn-toggle-theme");
+      const btnContrast = document.getElementById("btn-high-contrast");
+
+      btnTheme.addEventListener("click", () => {
+        const currentTheme = document.documentElement.getAttribute("data-theme");
+        const nextTheme = currentTheme === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", nextTheme);
+        document.getElementById("theme-icon").textContent = nextTheme === "dark" ? "☀️" : "🌙";
+        document.getElementById("theme-text").textContent = nextTheme === "dark" ? "Light Mode" : "Dark Mode";
+      });
+
+      btnContrast.addEventListener("click", () => {
+        const currentTheme = document.documentElement.getAttribute("data-theme");
+        if (currentTheme === "high-contrast") {
+          document.documentElement.setAttribute("data-theme", "light");
+        } else {
+          document.documentElement.setAttribute("data-theme", "high-contrast");
+        }
+      });
+
+      // 2. Login Form Submission
+      document.getElementById("form-login").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("inp-user-name").value;
+        const studentId = document.getElementById("inp-student-id").value;
+        window.ExamApp.startExam(name, studentId);
+      });
+
+      // 3. Navigation buttons
+      document.getElementById("btn-prev-q").addEventListener("click", () => {
+        const session = window.ExamApp.getCurrentSessionData();
+        if (window.ExamApp.loadQuestion) {
+          const currentIdx = parseInt(document.getElementById("lbl-question-number").textContent.match(/\d+/)[0]) - 1;
+          window.ExamApp.loadQuestion(currentIdx - 1);
+        }
+      });
+
+      document.getElementById("btn-next-q").addEventListener("click", () => {
+        const currentIdx = parseInt(document.getElementById("lbl-question-number").textContent.match(/\d+/)[0]) - 1;
+        if (currentIdx === 139) {
+          window.ExamApp.submitExamWithConfirmation();
+        } else {
+          window.ExamApp.loadQuestion(currentIdx + 1);
+        }
+      });
+
+      document.getElementById("btn-flag-question").addEventListener("click", () => {
+        window.ExamApp.toggleFlagCurrentQuestion();
+      });
+
+      document.getElementById("btn-submit-exam-manual").addEventListener("click", () => {
+        window.ExamApp.submitExamWithConfirmation();
+      });
+
+      // 4. Report Exporters
+      document.getElementById("btn-pdf-report").addEventListener("click", () => {
+        window.ExamApp.printPDFReport();
+      });
+
+      document.getElementById("btn-html-report").addEventListener("click", () => {
+        window.ExamApp.downloadHTMLReport();
+      });
+
+      document.getElementById("btn-export-csv").addEventListener("click", () => {
+        const data = window.ExamApp.getCurrentSessionData();
+        if (data) window.ExamStorage.exportAsCSV(data);
+      });
+
+      document.getElementById("btn-export-json").addEventListener("click", () => {
+        const data = window.ExamApp.getCurrentSessionData();
+        if (data) window.ExamStorage.exportAsJSON(data);
+      });
+
+      // 5. Instructor Portal
+      document.getElementById("btn-instructor-portal").addEventListener("click", () => {
+        window.ExamApp.loadInstructorPortal();
+      });
+
+      document.getElementById("btn-back-from-instructor").addEventListener("click", () => {
+        document.getElementById("view-instructor").classList.remove("active");
+        document.getElementById("view-login").classList.add("active");
+      });
+
+      // 6. Review Filters
+      document.querySelectorAll(".filter-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+          e.target.classList.add("active");
+          const filter = e.target.getAttribute("data-filter");
+          window.ExamApp.renderQuestionReview(filter);
+        });
+      });
+
+      // 7. Check for crashed session recovery
+      window.ExamStorage.getActiveProgress().then((progress) => {
+        if (progress && progress.currentUser && !progress.isSubmitted) {
+          if (confirm(`Resume previously interrupted exam session for ${progress.currentUser.name}?`)) {
+            window.ExamApp.startExam(progress.currentUser.name, progress.currentUser.studentId);
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html>
